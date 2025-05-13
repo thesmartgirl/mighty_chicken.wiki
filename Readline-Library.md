@@ -69,27 +69,35 @@ If you're building a feature-rich minishell, supporting a history command with f
 
 Let me know if you want help implementing a simple history builtin or history persistence to file.
 
-# 🔹 What rl_on_new_line() Does
-It tells Readline:
+Great question — `rl_on_new_line()` is subtle but **very important** in certain scenarios in a `minishell`, especially when you're doing output that interacts with the **Readline prompt**.
 
-"Hey, we're on a new line — prepare the internal buffer accordingly."
+---
 
-It does not move the cursor or print a newline. Instead, it updates Readline's internal state so that functions like rl_redisplay() behave correctly.
+## 🔹 **What `rl_on_new_line()` Does**
 
-✅ When to Use rl_on_new_line() in Minishell
-1. Asynchronous Output (e.g. Signals like Ctrl+C)
-When the user hits Ctrl+C, your signal handler might print a newline or message. But Readline still thinks it’s mid-line. You must call:
+It tells **Readline**:
 
-c
-Copy
-Edit
+> "Hey, we're on a new line — prepare the internal buffer accordingly."
+
+It **does *not* move the cursor** or print a newline. Instead, it updates Readline's internal state so that functions like `rl_redisplay()` behave correctly.
+
+---
+
+## ✅ **When to Use `rl_on_new_line()` in Minishell**
+
+### **1. Asynchronous Output (e.g. Signals like Ctrl+C)**
+
+When the user hits **Ctrl+C**, your signal handler might print a newline or message. But Readline still thinks it’s mid-line. You must call:
+
+```c
 rl_on_new_line();
 rl_replace_line("", 0);   // clear current input
 rl_redisplay();           // show clean prompt
-➤ Example: SIGINT Handler
-c
-Copy
-Edit
+```
+
+### ➤ Example: SIGINT Handler
+
+```c
 #include <signal.h>
 #include <readline/readline.h>
 
@@ -100,54 +108,47 @@ void handle_sigint(int sig) {
     rl_replace_line("", 0);             // clear the input
     rl_redisplay();                     // redraw prompt
 }
-Without rl_on_new_line(), the prompt might not refresh correctly, or the input line might appear misaligned.
+```
 
-2. Printing Messages Mid-Input (e.g., Async Logs, Warnings)
-If your minishell prints messages (e.g., background job notifications or error messages) while the user is typing, you'll want to:
+Without `rl_on_new_line()`, the prompt might **not refresh correctly**, or the input line might appear misaligned.
 
-Move to a clean line (\n)
+---
 
-Call rl_on_new_line()
+### **2. Printing Messages Mid-Input (e.g., Async Logs, Warnings)**
 
-Call rl_redisplay() to restore the input line
+If your minishell prints messages (e.g., background job notifications or error messages) **while the user is typing**, you'll want to:
+
+1. Move to a clean line (`\n`)
+2. Call `rl_on_new_line()`
+3. Call `rl_redisplay()` to restore the input line
 
 Otherwise, the printed text could get jumbled into the prompt/input line.
 
-❌ When You Don't Need It
-You do not need rl_on_new_line() during normal prompt/display cycles when readline() is running.
+---
 
-It’s unnecessary if your shell does no asynchronous output.
+## ❌ When You Don't Need It
 
-🧠 Summary
-Use rl_on_new_line() when:
+* You do **not** need `rl_on_new_line()` during normal prompt/display cycles when `readline()` is running.
+* It’s unnecessary if your shell does no asynchronous output.
 
-Handling signals like SIGINT (Ctrl+C)
+---
 
-Printing asynchronous output while the prompt is visible
+## 🧠 Summary
 
-Manually resetting Readline's state before calling rl_redisplay()
+Use `rl_on_new_line()` when:
+
+* **Handling signals like SIGINT (Ctrl+C)**
+* **Printing asynchronous output while the prompt is visible**
+* **Manually resetting Readline's state before calling `rl_redisplay()`**
 
 It's part of the trio:
 
-c
-Copy
-Edit
+```c
 rl_on_new_line();
 rl_replace_line("", 0);
 rl_redisplay();
-…which keeps your shell's prompt clean and responsive when things happen outside the normal input loop.
+```
 
+…which keeps your shell's prompt clean and responsive when things happen *outside* the normal input loop.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+Let me know if you want a full working signal handler example with Readline!

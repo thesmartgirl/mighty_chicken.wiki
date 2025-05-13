@@ -27,7 +27,7 @@ rl_replace_line(text, clear_undo) – Replaces the current input line with text.
 
 rl_redisplay() – Refreshes and redisplays the input line on the terminal.
 
-When to Use rl_clear_history() in Minishell
+# When to Use rl_clear_history() in Minishell
 1. Implementing a history -c Builtin
 If your minishell supports a history command similar to Bash, then:
 
@@ -69,7 +69,7 @@ If you're building a feature-rich minishell, supporting a history command with f
 
 Let me know if you want help implementing a simple history builtin or history persistence to file.
 
-🔹 What rl_on_new_line() Does
+# 🔹 What rl_on_new_line() Does
 It tells Readline:
 
 "Hey, we're on a new line — prepare the internal buffer accordingly."

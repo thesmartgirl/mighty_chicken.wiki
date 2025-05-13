@@ -27,53 +27,64 @@ rl_replace_line(text, clear_undo) – Replaces the current input line with text.
 
 rl_redisplay() – Refreshes and redisplays the input line on the terminal.
 
-# When to Use rl_clear_history() in Minishell
-1. Implementing a history -c Builtin
-If your minishell supports a history command similar to Bash, then:
+# In a **minishell**, you would only need to use `rl_clear_history()` in a few specific cases. Here’s when and **why** you might want to call it:
 
-bash
-Copy
-Edit
+---
+
+### ✅ **When to Use `rl_clear_history()` in Minishell**
+
+#### **1. Implementing a `history -c` Builtin**
+
+If your minishell supports a `history` command similar to Bash, then:
+
+```bash
 history -c
-…should clear the in-memory command history. This is where rl_clear_history() is appropriate.
+```
 
-Example:
-c
-Copy
-Edit
+…should clear the in-memory command history. This is where `rl_clear_history()` is appropriate.
+
+##### Example:
+
+```c
 if (strcmp(argv[0], "history") == 0 && argv[1] && strcmp(argv[1], "-c") == 0) {
     rl_clear_history();
     return 0;
 }
-2. Resetting History Between Sessions (Optional)
-If your minishell doesn't persist command history to a file (like ~/.bash_history), and you want each session to start fresh, you might call rl_clear_history() at the beginning of the session to ensure it's empty.
-
-However, this is not typical unless you're intentionally sandboxing the shell.
-
-3. Programmatically Managing History
-In some rare cases, if you're manually modifying the history list or trying to reset/refresh history state (for testing, scripting, or edge cases), you might clear it to avoid memory bloat or remove sensitive data.
-
-⚠️ When Not to Use It
-Not after every command. This would break arrow-key history navigation.
-
-Not if you plan to persist history later (e.g., via write_history()).
-
-🧠 Summary
-You'd use rl_clear_history() only when:
-
-You're implementing something like history -c.
-
-You explicitly want to forget all previously entered commands in the current shell session.
-
-If you're building a feature-rich minishell, supporting a history command with flags (-c, -w, etc.) is the main valid reason to use it.
-
-Let me know if you want help implementing a simple history builtin or history persistence to file.
-
-Great question — `rl_on_new_line()` is subtle but **very important** in certain scenarios in a `minishell`, especially when you're doing output that interacts with the **Readline prompt**.
+```
 
 ---
 
-## 🔹 **What `rl_on_new_line()` Does**
+#### **2. Resetting History Between Sessions (Optional)**
+
+If your minishell doesn't persist command history to a file (like `~/.bash_history`), and you want each session to start fresh, you might call `rl_clear_history()` at the beginning of the session to ensure it's empty.
+
+However, this is **not typical** unless you're intentionally sandboxing the shell.
+
+---
+
+#### **3. Programmatically Managing History**
+
+In some rare cases, if you're manually modifying the history list or trying to reset/refresh history state (for testing, scripting, or edge cases), you might clear it to avoid memory bloat or remove sensitive data.
+
+---
+
+### ⚠️ **When Not to Use It**
+
+* **Not after every command.** This would break arrow-key history navigation.
+* **Not if you plan to persist history later** (e.g., via `write_history()`).
+
+---
+
+### 🧠 Summary
+
+You'd use `rl_clear_history()` **only** when:
+
+* You're implementing something like `history -c`.
+* You explicitly want to forget all previously entered commands in the current shell session.
+
+If you're building a feature-rich minishell, supporting a `history` command with flags (`-c`, `-w`, etc.) is the main valid reason to use it.
+
+# 🔹 **What `rl_on_new_line()` Does**
 
 It tells **Readline**:
 

@@ -27,11 +27,8 @@ rl_replace_line(text, clear_undo) – Replaces the current input line with text.
 
 rl_redisplay() – Refreshes and redisplays the input line on the terminal.
 
-# In a **minishell**, you would only need to use `rl_clear_history()` in a few specific cases. Here’s when and **why** you might want to call it:
 
----
-
-### ✅ **When to Use `rl_clear_history()` in Minishell**
+# ✅ **When to Use `rl_clear_history()` in Minishell**
 
 #### **1. Implementing a `history -c` Builtin**
 

@@ -7,4 +7,7 @@
 - integrate built-ins
 - built-in norm
 - signal no + 128
-- signal handling for built in
+- signal handling for built in --> no need?
+
+- free allocated memory
+- close open fds

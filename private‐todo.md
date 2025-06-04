@@ -3,6 +3,7 @@
 - signal handling in main, parent, and child
 - make sure not to execute empty commands
 - make a local copy of the environment and pass it to child processes
+- make sure execve finds any command
 
 - integrate built-ins
 - built-in norm
